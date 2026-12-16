@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tarayıcı tabanlı, tamamen yerel çalışan Adli Bilişim ve Triyaj Aracı">
+  <title>Adli Bilişim Triyaj Aracı | Forensic Triage Kit</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Üst Bar (Header) -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="header-title-row">
+          <svg class="brand-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <h1>Adli Bilişim Triyaj Aracı</h1>
+        </div>
+        <p class="header-subtitle">Şüpheli dosyaların bütünlük, dosya imzası (magic bytes), üst veri ve log ön incelemesi için yerel analiz ortamı.</p>
+      </div>
+
+      <div class="privacy-badge" role="status" aria-label="Gizlilik Garantisi">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>%100 Yerel Çalışır - Veri Sunucuya Gönderilmez</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana Çalışma Alanı -->
+  <main class="app-container">
+    <!-- Dosya Yükleme Alanı (Drop Zone) -->
+    <section class="upload-section" aria-label="Dosya Yükleme Alanı">
+      <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="İncelenecek dosyayı buraya sürükleyip bırakın veya seçmek için tıklayın">
+        <input type="file" id="file-input" class="file-input-hidden" aria-hidden="true" tabindex="-1">
+        <div class="drop-zone-content">
+          <div class="drop-zone-icon" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <p class="drop-zone-title">İncelenecek dosyayı buraya sürükleyip bırakın veya <span class="highlight-text">dosya seçin</span></p>
+          <p class="drop-zone-hint">Tüm dosya formatları desteklenir &bull; Ham baytlar yalnızca tarayıcı belleğinde (RAM) işlenir</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seçili Dosya Bilgi Şeridi -->
+    <section id="file-info-bar" class="file-info-bar hidden" aria-label="Seçili Dosya Bilgileri" aria-live="polite">
+      <div class="file-meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Dosya Adı</span>
+          <span id="info-file-name" class="meta-value mono" title="">-</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Boyut</span>
+          <span id="info-file-size" class="meta-value mono">-</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">MIME Türü</span>
+          <span id="info-file-type" class="meta-value mono">-</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Son Değiştirilme Tarihi</span>
+          <span id="info-file-date" class="meta-value mono">-</span>
+        </div>
+      </div>
+
+      <div class="file-actions">
+        <button type="button" id="btn-clear-file" class="btn-clear">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>Dosyayı Temizle</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Modül Sekme Sistemi -->
+    <section class="workspace-section" aria-label="Analiz Modülleri">
+      <div class="tabs-nav" role="tablist" aria-label="Adli Bilişim Analiz Sekmeleri">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-integrity" data-tab="tab-integrity">
+          Bütünlük &amp; Magic Bytes
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-strings" data-tab="tab-strings">
+          Hex &amp; IOC Avcısı
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-exif" data-tab="tab-exif">
+          EXIF &amp; Konum
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-logs" data-tab="tab-logs">
+          Log Analizi
+        </button>
+      </div>
+
+      <div class="tabs-content">
+        <!-- Sekme 1: Bütünlük & Magic Bytes -->
+        <div id="tab-integrity" class="tab-panel active" role="tabpanel">
+          <div class="module-placeholder">
+            <span class="placeholder-badge mono">[MODÜL: BÜTÜNLÜK &amp; İMZA]</span>
+            <p class="placeholder-text">Analiz için yukarıdan bir dosya yükleyin</p>
+          </div>
+        </div>
+
+        <!-- Sekme 2: Hex & IOC Avcısı -->
+        <div id="tab-strings" class="tab-panel" role="tabpanel" hidden>
+          <div class="module-placeholder">
+            <span class="placeholder-badge mono">[MODÜL: HEX &amp; IOC AVCISI]</span>
+            <p class="placeholder-text">Analiz için yukarıdan bir dosya yükleyin</p>
+          </div>
+        </div>
+
+        <!-- Sekme 3: EXIF & Konum -->
+        <div id="tab-exif" class="tab-panel" role="tabpanel" hidden>
+          <div class="module-placeholder">
+            <span class="placeholder-badge mono">[MODÜL: EXIF &amp; KONUM]</span>
+            <p class="placeholder-text">Analiz için yukarıdan bir dosya yükleyin</p>
+          </div>
+        </div>
+
+        <!-- Sekme 4: Log Analizi -->
+        <div id="tab-logs" class="tab-panel" role="tabpanel" hidden>
+          <div class="module-placeholder">
+            <span class="placeholder-badge mono">[MODÜL: LOG ANALİZİ]</span>
+            <p class="placeholder-text">Analiz için yukarıdan bir dosya yükleyin</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p class="mono">Forensic Triage Kit v1.0 &bull; Ata Anıl Can &bull; %100 Client-Side (Sıfır Veri Yükleme)</p>
+    <div class="footer-links mono">
+      <a href="https://ataanilcan.github.io/portfolio/" target="_blank" rel="noopener noreferrer">Portföye Dön</a>
+      <span aria-hidden="true">&bull;</span>
+      <a href="https://github.com/ataanilcan/triage-kit" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/integrity.js"></script>
+  <script src="js/strings.js"></script>
+  <script src="js/exif.js"></script>
+  <script src="js/logAnalyzer.js"></script>
+</body>
+</html>
